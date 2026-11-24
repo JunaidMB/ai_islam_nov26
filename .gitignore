@@ -6,9 +6,14 @@ dist/
 wheels/
 *.egg-info
 .DS_Store
+.claude
+.playwright-mcp
 
 # Virtual environments
 .venv
 
 main.py
 pyproject.toml
+
+docs/books/
+lecture_list.md

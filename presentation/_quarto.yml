@@ -1,0 +1,29 @@
+project:
+  type: default
+
+format:
+  revealjs:
+    theme: [dark, theme/custom.scss]
+    auto-stretch: false
+    slide-number: c/t
+    show-slide-number: all
+    controls: true
+    controls-layout: bottom-right
+    progress: true
+    history: true
+    hash-type: number
+    transition: fade
+    transition-speed: fast
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 800
+    margin: 0.08
+    html-math-method: mathjax
+    code-overflow: wrap
+    highlight-style: github
+    footer: "AI & Islam Workshop"
+    menu:
+      side: left
+      numbers: true
+    embed-resources: false

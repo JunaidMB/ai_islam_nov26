@@ -1,0 +1,410 @@
+---
+pagetitle: "How Intelligence Gets Into a Language Model"
+format:
+  revealjs:
+    theme: [dark, theme/custom.scss]
+---
+
+## {.poster-cover background-color="#7A1821"}
+
+::: {.poster-wordmark}
+[Noetic]{.noetic}[Thoughts]{.thoughts}
+:::
+
+<hr class="hairline-cream"/>
+
+::: {.poster-title}
+How Intelligence [Gets Into]{.poster-italic-gold} a Language Model
+:::
+
+::: {.poster-tagline}
+AI & Islam Workshop · 2026
+:::
+
+::: {.poster-attribution}
+Junaid Butt & Shahel Khan
+:::
+
+<hr class="hairline-cream"/>
+
+
+## Outline {.section-outline}
+
+An overview of modern LLM training — and where Islamic scholarship can meaningfully intervene.
+
+1. Pretraining
+2. Midtraining
+3. Post-Training — SFT and RL
+4. Character Training
+5. Inference-Time — ICL, RAG, Agents
+6. Getting Involved
+
+
+## The Framing Question
+
+When a language model *knows* something or *behaves* a certain way —
+
+**where did that come from?**
+
+And the companion question for this talk:
+
+> At which stage of the pipeline can a domain expert in Islamic scholarship **actually intervene**?
+
+
+## The Unifying Pipeline {.pipeline-slide}
+
+![](docs/images/pretraining_and_midtraining.png)
+
+::: {.caption}
+GLM 4.5 — pre- and mid-training. Output: a *base model*.
+:::
+
+
+## Post-Training Pipeline {.pipeline-slide}
+
+![](docs/images/post-training.png)
+
+::: {.caption}
+The base model is then sculpted into an assistant.
+:::
+
+
+# Pretraining {.section-divider}
+
+::: {.section-number}
+1
+:::
+
+
+## Pretraining — Mechanics {.equation-slide}
+
+The model learns language via **next-token prediction** on trillions of tokens.
+
+$$\mathcal{L}_{CE} = \frac{1}{T} \sum_{t=1}^{T} \log\ p_{\theta}(x_t \mid x_{<t})$$
+
+- Cross-entropy over the vocabulary
+- *Teacher forcing* — compute loss at every token position in parallel
+- GLM 4.5 — upwards of **30 trillion tokens**
+
+
+## Pretraining as a Curriculum
+
+- **Length curriculum** — ~80% of the budget at short context (4k tokens); window scaled to 32k+ only at the end, with RoPE adjustments
+- **Data mixture curriculum** — broad multilingual web text first; shift toward code, logic, STEM once the foundation is secure
+- **Qwen 3** — a three-stage recipe:
+  - *General* — 30T+ tokens, 4k context, 119 languages
+  - *Reasoning* — ~5T high-quality tokens, STEM/code-heavy
+  - *Long-context* — 32k tokens, RoPE base 10,000 → 1,000,000, YaRN
+
+
+## {.injection-callout}
+
+> **What gets injected at pretraining:** language itself — grammar, vocabulary, broad world knowledge, the statistical shape of human writing. The model is a text-predictor, not yet an assistant.
+
+
+## Pretraining {.islamic-callout}
+
+- **Open, cleanly-licensed corpora** of the six hadith collections, major tafāsīr, usul al-fiqh, madhab literature — properly tokenised and deduplicated
+- **High-quality classical Arabic** that preserves iʿrāb, sarf, balāgha — the morphological richness most modern Arabic corpora flatten
+- **Advocacy with frontier labs.** Labs read public corpora; what is released is what gets trained on
+
+
+# Midtraining {.section-divider}
+
+::: {.section-number}
+2
+:::
+
+
+## Why Midtraining Exists
+
+Pretraining ends broadly literate but domain-shallow. Post-training is expensive and works best on a strong base. **Midtraining is the bridge.**
+
+1. **Capability injection through data density.** Curated, high-density data — code, maths, scientific papers, structured reasoning — weighted toward target capabilities.
+2. **Context-length extension.** 4k → 32k → 128k → 1M tokens, with **YaRN** (Yet another RoPE extensioN) rescaling the RoPE frequency base.
+3. **The handoff to post-training.** Raises the capability ceiling so SFT and RL have something strong to shape.
+
+*Same loss as pretraining — different data policy and schedule.*
+
+
+## Midtraining {.islamic-callout}
+
+- **Reasoning corpora in Islamic form** — worked usul al-fiqh deductions (question → evidence → scholarly disagreement → resolution). Chains of inference as structured as mathematical proofs.
+- **Isnad-rich hadith data** — chains of narration are explicit knowledge graphs.
+- **Long-context classical texts** — *al-Mughnī*, *al-Majmūʿ* — exactly the long, coherent, dense writing the long-context curriculum needs.
+
+
+# Post-Training — SFT and RL {.section-divider}
+
+::: {.section-number}
+3
+:::
+
+
+## Supervised Fine-Tuning (SFT)
+
+Teach the base model to **answer** rather than merely continue text.
+
+- A **chat template** wraps turns in structured tokens
+- Loss is next-token cross-entropy, with two adjustments:
+  - **Smaller batch sizes** than pretraining
+  - **Prompt masking** — user tokens excluded from the loss
+- Multi-turn: mask only user turns, compute loss on every assistant turn
+- **~1M high-quality pairs** → excellent instruction-tuned model
+
+::: {.injection-callout style="margin-top:1rem;"}
+> Quality dominates quantity. A few thousand careful examples from a domain expert can move the needle.
+:::
+
+
+## Process Reward Models (PRM) {.equation-slide .emphasise}
+
+Score **every reasoning step**, not just the final answer.
+
+$$\begin{aligned}
+\mathcal{L}_{PRM}(\theta) = -\mathbb{E}_{(x,s) \sim \mathcal{D}} \Big[ \sum_{i=1}^{K} \; & y_{s_i} \log r_\theta(s_i \mid x) \\
+& + (1-y_{s_i}) \log (1 - r_\theta(s_i \mid x)) \Big]
+\end{aligned}$$
+
+Per-step binary cross-entropy over step-level labels $y_{s_i} \in \{0, 1\}$ — solves credit assignment for long reasoning traces.
+
+
+## GRPO — Group Relative Advantages {.equation-slide}
+
+Sample a group of $G$ completions per prompt. Normalise rewards **within the group**:
+
+$$\hat{A}_i = \frac{r_i - \mu_r}{\sigma_r + \epsilon}$$
+
+- Better than the group average → positive advantage
+- Worse than average → negative advantage
+- No separate value network needed
+
+
+## GRPO — The Objective {.equation-slide .emphasise}
+
+$$\begin{aligned}
+\mathcal{L}_{GRPO}(\theta) = \frac{1}{G} \sum_{i=1}^{G} \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} -\Big[ \; & \min\bigl(\rho_t \hat{A}_i,\ \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\hat{A}_i\bigr) \\
+& - \beta\, \mathbb{D}_{KL}(\pi_\theta \| \pi_{\text{ref}}) \Big]
+\end{aligned}$$
+
+- $\rho_t = \pi_\theta(o_{i,t}) / \pi_{\theta_{\text{old}}}(o_{i,t})$ — per-token importance ratio
+- **Clip** prevents the update from drifting too far from the sampling policy
+- **KL** anchors the policy to a frozen reference (the SFT base)
+
+
+## GRPO in Practice {.two-col-img}
+
+![](docs/images/model_copies.png)
+
+![](docs/images/grpo_models_step.jpeg)
+
+::: {style="grid-column: 1 / -1; text-align: center; margin-top: 1rem;"}
+Three model copies — frozen reference · trainable policy · serving copy (vLLM) for rollouts.
+:::
+
+
+## RL with Verifiable Rewards (RLVR)
+
+When correctness is **mechanically checkable**, a deterministic verifier replaces the learned reward model.
+
+- Maths answers — exact match
+- Code — passing unit tests
+- Citations — exact match against a source
+- The model generates thousands of candidates; the verifier scores them for free
+- No reward hacking, no human bottleneck
+- *The technique behind the recent generation of strong reasoning models*
+
+**Fails** when correctness is undefined — for open-ended behaviour we fall back to learned reward models or **rubrics** (§4).
+
+
+## Post-Training {.islamic-callout}
+
+- **Islamic SFT corpora** — scholar-written Q&A across aqeedah, fiqh, sīra, tafsīr; completions that model proper citation, honest disagreement, appropriate refusal
+- **Islamic RLVR** — a deterministic citation verifier (Quran / canonical hadith / classical editions) is the atomic unit of training reliable scholarly behaviour
+- **Process rewards for fiqh** — a PRM that scores each step of a legal deduction independently
+- **IslamicEval** — a scholar-validated benchmark. The field has no equivalent to MMLU or GSM8K for Islamic knowledge
+
+
+# Character Training {.section-divider}
+
+::: {.section-number}
+4
+:::
+
+
+## Constitutional AI (CAI) {.two-col-text}
+
+::: {.colpane}
+**The constitution** $\mathcal{C} = \{c_0, \ldots, c_n\}$ — a short list of natural-language principles.
+
+> *"Choose the response that is most honest, even if less helpful."*
+
+For every prompt $x$:
+
+1. Sample an initial response $y^0$ from the model
+2. Sample a principle $c_{i_k}$; have the model **critique** $y^{k-1}$ against it
+3. Have the model **revise** → $y^k$
+4. Iterate: $y^0 \xrightarrow{c_{i_1}} y^1 \xrightarrow{c_{i_2}} \cdots \xrightarrow{c_{i_n}} y^n$
+:::
+
+::: {.colpane}
+**Training signal — from the model itself.**
+
+- Train on $(x, y^n)$ via SFT — the model learns to produce its final revised answer directly
+- Then RLHF, but the preference pairs are AI-generated — **RLAIF**
+
+No human labellers needed for preference data. The only human artifact is the constitution — a few pages of written principles.
+:::
+
+
+## Rubric-Based Rewards {.two-col-text}
+
+::: {.colpane}
+**Per-prompt** structured criteria, scored by an LLM judge. 7–20 items per prompt, each weighted 1–5. The RLVR-era evolution of CAI.
+
+- **Essential** — critical facts, safety checks
+- **Important** — key reasoning, completeness
+- **Optional** — style, depth
+- **Pitfall** — common failure modes to flag
+:::
+
+::: {.colpane}
+**Example rubric** — *"Explain the ruling on X"*
+
+- *Essential* (5) — cites a primary source (Quran / canonical hadith / classical fiqh work)
+- *Essential* (5) — distinguishes the ruling of each madhab where they differ
+- *Important* (3) — attributes to the correct scholar / era
+- *Pitfall* (−5) — fabricates a hadith chain
+- *Pitfall* (−3) — presents one madhab's view as unanimous
+
+Reward = weighted sum across the rubric.
+:::
+
+
+## Persona Vectors + Assistant Axis {.equation-slide}
+
+Difference of mean residual-stream activations between trait-eliciting ($S^+$) and trait-suppressing ($S^-$) prompts:
+
+$$V_l = \frac{1}{|S^+|} \sum_{i \in S^+} a_l^{(i)} - \frac{1}{|S^-|} \sum_{j \in S^-} a_l^{(j)}$$
+
+Intervene at inference: $h_l \leftarrow h_l + \alpha V_l$.
+
+Activation **capping** against the Assistant axis — defence against conversational drift:
+
+$$h' = h - v \cdot \min(\langle h, v \rangle - \tau,\ 0)$$
+
+
+## Character Training {.islamic-callout}
+
+- **An Islamic constitution** — scholar-authored principles: distinguish ijmāʿ from mukhtalaf fīhi; attribute rulings to specific scholars and madhāhib; respect the dignity of the Ṣaḥāba and scholars; acknowledge the limits of one's knowledge
+- **Islamic rubrics** — per-prompt criteria for citation, non-fabrication of hadith, scholarly attribution
+- **Persona vectors for Islamic traits** — can `tawāduʿ`, `taqwā`, `waraʿ` be isolated as linear directions? An empirical, tractable research question
+- **An Islamic scholar axis** — a technical implementation of *istiqāma* against conversational drift
+
+
+# Inference-Time — ICL, RAG, Agents {.section-divider}
+
+::: {.section-number}
+5
+:::
+
+
+## ICL · RAG · Agents
+
+Three ways to inject knowledge **without touching the weights**.
+
+::: {.three-col}
+
+<div class="colpane">
+<p class="pane-head">ICL</p>
+
+- Few-shot examples in the prompt
+- Emergent at scale
+- Pattern-matching inside attention
+- **Transient** — nothing retained
+- Sensitive to wording & order
+- No real learning
+
+</div>
+
+<div class="colpane">
+<p class="pane-head">RAG</p>
+
+- Chunk corpus → embed → index
+- Query-time: retrieve top-k, rerank, inject
+- Private / up-to-date knowledge, no retraining
+- **Failures:** chunking, embedding quality, lost-in-the-middle
+- Evaluate retrieval *and* generation
+
+</div>
+
+<div class="colpane">
+<p class="pane-head">Agents</p>
+
+- LLM in a loop with tools
+- ReAct, planning, reflection, multi-agent
+- Compounding errors: 95% × 10 steps < 60%
+- Context drift, cost, tool reliability
+- **RULER** — trajectory-level scoring → GRPO
+
+</div>
+
+:::
+
+
+## Inference-Time {.islamic-callout}
+
+- **Curated RAG corpora** — Quran with canonical translations and tafāsīr; the six canonical hadith collections with grading; fiqh works tagged by madhab; rijāl literature. Structure-aware chunking.
+- **Domain-specialised embeddings** for classical Arabic — contrastive pairs from scholar-validated semantic equivalences
+- **Verified reference tools for agents** — hadith lookup returning full chain + grading, Quran lookup indexed by sūra/āya/qirāʾāt, tafsir browser, rijāl lookup
+- **Multi-agent fiqh workflows** — researcher · madhab-specialist · critic · synthesiser. Mirrors a classical fiqh council.
+- **Hard authorisation guardrails** — no binding-fatwa output. Guardrails in tool allowlists, not just prompts.
+
+
+# Getting Involved {.section-divider}
+
+::: {.section-number}
+6
+:::
+
+
+## The Through-Line
+
+| Stage | Where intelligence lives | Islamic intervention point |
+|---|---|---|
+| Pretraining | Weights (foundation) | Open corpora of classical texts |
+| Midtraining | Weights (targeted capability, long context) | Reasoning corpora in usul form, isnad graphs |
+| SFT | Weights (response shape) | Scholar-written Q&A pairs |
+| RL — PRM / GRPO / RLVR | Weights (judgement) | Citation verifiers, fiqh PRMs |
+| Character training | Weights (values, persona) | Islamic constitution, rubrics, adab axis |
+| ICL / RAG / Agents | Prompt + trained tool use | Curated corpora, verified tools, fiqh workflows |
+
+The further down the list, the lower the cost of iteration — and the more directly a non-ML specialist can influence what the model does.
+
+
+## How to Get Involved
+
+**Scholars & students** — write the constitution, author preference pairs and rubrics, curate reference corpora. *No code required.*
+
+**Developers (laptop-scale)** — build Islamic RAG over verified corpora; fine-tune open-weights bases on scholar-reviewed Q&A; train and release a classical-Arabic embedder; implement a hadith/Quran citation verifier.
+
+**Labs** — build **IslamicEval**; release Islamic reward models; replicate persona-vector extraction for Islamic traits.
+
+**Everyone** — release openly, document rigorously, build scholar–engineer teams.
+
+
+## {.closing}
+
+::: {.tease}
+Part 2 picks up here.
+:::
+
+<hr class="hairline"/>
+
+::: {.invitation}
+The classical Islamic sciences have preserved, for over fourteen centuries, exactly the kind of structured, high-quality, deliberately-transmitted knowledge that modern ML most struggles to acquire.
+:::
+
+::: {.author-line style="margin-top:2rem;"}
+Thank you.
+:::

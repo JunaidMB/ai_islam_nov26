@@ -1,0 +1,612 @@
+/*-- scss:defaults --*/
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+// Palette — white body, crimson banners, gold section accents
+$crimson:         #7A1821;
+$crimson-dark:    #5F121A;
+$cream:           #F2EBE0;
+$gold:            #B8954A;   // darker gold, reads on white
+$gold-light:      #C9A86A;   // lighter gold, reads on crimson
+$ink:             #1A1410;
+$ink-muted:       #4A4038;
+$hairline:        rgba(26, 20, 16, 0.20);
+$hairline-cream:  rgba(242, 235, 224, 0.35);
+$white:           #FFFFFF;
+$soft-bg:         #F7F3EC;
+$gold-faint:      rgba(201, 168, 106, 0.12);
+
+// Reveal variable overrides
+$body-bg:        $white;
+$body-color:     $ink;
+$link-color:     $crimson;
+$selection-bg:   rgba(201, 168, 106, 0.35);
+
+$presentation-heading-color:        $ink;
+$presentation-heading-font:         'Playfair Display', Georgia, serif;
+$presentation-heading-font-weight:  700;
+$presentation-font-family:          'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+$presentation-font-size-root:       30px;
+
+$code-block-bg:  $soft-bg;
+$code-color:     $ink;
+
+
+/*-- scss:rules --*/
+
+// ------------------------------------------------------------
+// Top + bottom crimson banners (fixed across all slides)
+// ------------------------------------------------------------
+.reveal::before,
+.reveal::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: $crimson;
+  z-index: 100;
+  pointer-events: none;
+}
+.reveal::before { top: 0;    height: 30px; }
+.reveal::after  { bottom: 0; height: 50px; }
+
+// Do NOT modify `.reveal .slides` top/bottom — Reveal.js computes those
+// dynamically for its scaling transform, and overriding them breaks zoom.
+// Slides already have an 8% margin (set in _quarto.yml), so thin banners
+// sit over the margin whitespace without covering slide content.
+
+// Footer sits on the bottom banner, cream type
+.reveal .footer,
+.reveal .footer * {
+  color: $cream !important;
+  opacity: 0.9 !important;
+}
+.reveal .footer {
+  bottom: 7px !important;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.55em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 101 !important;
+}
+
+// Slide number sits on the bottom banner, gold
+.reveal .slide-number {
+  color: $gold !important;
+  opacity: 1 !important;
+  background: transparent !important;
+  bottom: 7px !important;
+  right: 20px !important;
+  z-index: 101 !important;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6em;
+  letter-spacing: 0.08em;
+}
+
+// Hide the default reveal progress bar — banners carry the frame
+.reveal .progress { display: none; }
+
+// Navigation controls — keep visible, dark on light
+.reveal .controls { color: $crimson; }
+
+
+// ------------------------------------------------------------
+// Headings
+// ------------------------------------------------------------
+.reveal {
+  letter-spacing: 0.005em;
+}
+.reveal .slides section h1,
+.reveal .slides section h2,
+.reveal .slides section h3 {
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: $ink;
+}
+.reveal .slides section h2 {
+  font-size: 2.2rem;
+  margin-bottom: 1.2rem;
+}
+
+// Gold italic accent (Playfair italic)
+.gold-italic,
+em.gold {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: $gold;
+}
+
+// Crimson italic accent (for stronger emphasis on white)
+.crimson-italic {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: $crimson;
+}
+
+// Dark hairline divider
+.hairline {
+  border: 0;
+  border-top: 1px solid $hairline;
+  margin: 0.6em auto;
+  width: 60%;
+}
+
+
+// ------------------------------------------------------------
+// Poster cover slide — crimson background, cream text, poster typography
+// ------------------------------------------------------------
+.poster-cover {
+  text-align: center;
+  color: $cream;
+
+  h2 { display: none; }  // empty title — don't reserve space
+
+  .poster-wordmark {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2rem;
+    color: $cream;
+    letter-spacing: -0.01em;
+    display: inline-block;
+    margin-bottom: 0.4rem;
+
+    .noetic   { font-weight: 700; font-style: normal; }
+    .thoughts { font-weight: 700; font-style: italic; margin-left: -0.04em; }
+  }
+
+  .hairline-cream {
+    border: 0;
+    border-top: 1px solid $hairline-cream;
+    margin: 1rem auto;
+    width: 70%;
+  }
+
+  .poster-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: 6.2rem;
+    line-height: 1;
+    color: $cream;
+    letter-spacing: -0.02em;
+    margin: 1.2rem 0 1.4rem;
+
+    .poster-italic-gold {
+      font-style: italic;
+      font-weight: 400;
+      color: $gold-light;
+    }
+  }
+
+  .poster-tagline {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    color: $cream;
+    font-size: 1rem;
+    line-height: 1.5;
+    max-width: 42rem;
+    margin: 0 auto 1.4rem;
+    opacity: 0.92;
+  }
+
+  .poster-attribution {
+    font-family: 'Inter', sans-serif;
+    color: $cream;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-top: 0.4rem;
+  }
+}
+
+
+// ------------------------------------------------------------
+// Title slide
+// ------------------------------------------------------------
+.title-slide-custom {
+  text-align: center;
+
+  .wordmark-noetic {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.1rem;
+    color: $ink;
+    letter-spacing: -0.01em;
+    display: inline-block;
+    margin-bottom: 0.4rem;
+
+    .noetic   { font-weight: 700; font-style: normal; }
+    .thoughts { font-weight: 700; font-style: italic; margin-left: -0.04em; }
+  }
+
+  .display-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 4.2rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: $ink;
+    margin-top: 1.4rem;
+    margin-bottom: 1.2rem;
+
+    .italic-crimson {
+      font-style: italic;
+      color: $crimson;
+      font-weight: 400;
+    }
+  }
+
+  .subtitle-line {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: $ink-muted;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .author-line {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: $gold;
+    font-size: 1.3rem;
+    margin-top: 1.5rem;
+  }
+}
+
+
+// ------------------------------------------------------------
+// Section divider — big italic gold numeral
+// ------------------------------------------------------------
+.section-divider {
+  text-align: center;
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: $ink;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-number {
+    display: block;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    color: $gold;
+    font-size: 8rem;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  h2 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+
+// ------------------------------------------------------------
+// Two-column — image + content
+// ------------------------------------------------------------
+.reveal .slides section.two-col-img.present {
+  display: grid !important;  // beat Reveal's inline display:block
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 1rem 2.2rem;
+
+  > h2 { grid-column: 1 / -1; margin-bottom: 0.4rem; }
+
+  img {
+    height: auto !important;  // override Reveal r-stretch inline height:0
+    max-height: 320px;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+    display: block;
+    border: 1px solid $hairline;
+    background: $soft-bg;
+    padding: 0.4rem;
+  }
+}
+
+// Two-column text layout — no image, just prose both sides
+.reveal .slides section.two-col-text.present {
+  display: grid !important;  // beat Reveal's inline display:block
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: min-content;  // don't stretch rows to fill slide height
+  align-content: start;
+  gap: 0.6rem 2.5rem;
+  margin-top: 0;
+
+  // slide title spans both columns
+  > h2 { grid-column: 1 / -1; margin: 0 0 0.6rem; }
+
+  .colpane {
+    font-size: 0.95rem;
+    line-height: 1.5;
+
+    > *:first-child { margin-top: 0; }
+
+    ul, ol {
+      padding-left: 1.3em;
+      li { margin-bottom: 0.35em; }
+    }
+
+    .math.display { font-size: 1.05em; padding: 0.3rem 0; }
+
+    blockquote {
+      border-left: 2px solid $gold;
+      padding: 0.1rem 0 0.1rem 0.9rem;
+      margin: 0.6rem 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      color: $crimson;
+      font-size: 0.95em;
+    }
+  }
+}
+
+
+// ------------------------------------------------------------
+// Equation slide
+// ------------------------------------------------------------
+.equation-slide .math.display {
+  font-size: 1.2em;
+  padding: 0.4rem 0;
+  color: $ink;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.equation-slide.emphasise .math.display {
+  font-size: 1.3em;
+  padding: 1rem 0;
+  border-top: 1px solid $hairline;
+  border-bottom: 1px solid $hairline;
+  margin: 1rem 0;
+}
+
+
+// ------------------------------------------------------------
+// Islamic intervention callout
+// ------------------------------------------------------------
+.islamic-callout {
+  h2 {
+    color: $ink;
+    &::before {
+      content: "Islamic intervention — ";
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      color: $crimson;
+      font-weight: 400;
+    }
+  }
+
+  ul {
+    list-style: none;
+    padding-left: 0;
+
+    > li {
+      border-left: 2px solid $crimson;
+      padding: 0.3em 0 0.3em 1rem;
+      margin-bottom: 0.7em;
+      line-height: 1.4;
+    }
+  }
+}
+
+
+// ------------------------------------------------------------
+// "What gets injected" italic callout
+// ------------------------------------------------------------
+.injection-callout blockquote {
+  border-left: 3px solid $gold;
+  background: $gold-faint;
+  padding: 1rem 1.5rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1.1em;
+  color: $ink;
+  margin: 1rem 0;
+}
+
+
+// ------------------------------------------------------------
+// Three-column — ICL · RAG · Agents
+// ------------------------------------------------------------
+.reveal .three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.8rem;
+  margin-top: 1.5rem;
+
+  .pane-head {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: $crimson;
+    font-weight: 400;
+    font-size: 1.5rem;
+    margin: 0 0 0.6rem;
+    border-bottom: 1px solid $hairline;
+    padding-bottom: 0.3rem;
+  }
+
+  ul {
+    list-style: none;
+    padding-left: 0;
+    font-size: 0.9em;
+
+    li {
+      margin-bottom: 0.5em;
+      line-height: 1.35;
+    }
+  }
+}
+
+
+// ------------------------------------------------------------
+// Outline slide
+// ------------------------------------------------------------
+.reveal .section-outline {
+  ol {
+    list-style: none;
+    counter-reset: outline;
+    padding-left: 0;
+    margin-top: 1.5rem;
+
+    > li {
+      counter-increment: outline;
+      margin-bottom: 0.9rem;
+      padding-left: 3.5rem;
+      position: relative;
+      font-size: 1.3rem;
+      color: $ink;
+
+      &::before {
+        content: counter(outline);
+        position: absolute;
+        left: 0;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-style: italic;
+        color: $gold;
+        font-weight: 400;
+        font-size: 1.8rem;
+        line-height: 1.1;
+      }
+    }
+  }
+}
+
+
+// ------------------------------------------------------------
+// Through-line table
+// ------------------------------------------------------------
+.reveal table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.75em;
+  color: $ink;
+
+  th, td {
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    border-bottom: 1px solid $hairline;
+  }
+
+  th {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: $crimson;
+    font-weight: 400;
+    border-bottom: 1px solid $crimson;
+  }
+
+  tr:last-child td { border-bottom: none; }
+}
+
+
+// ------------------------------------------------------------
+// Closing slide
+// ------------------------------------------------------------
+.closing {
+  text-align: center;
+
+  .tease {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: $crimson;
+    font-weight: 400;
+    font-size: 2.6rem;
+    line-height: 1.2;
+    margin: 2rem 0 1.5rem;
+  }
+
+  .invitation {
+    font-family: 'Inter', sans-serif;
+    color: $ink-muted;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    max-width: 50rem;
+    margin: 0 auto;
+  }
+
+  .author-line {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: $gold;
+    font-size: 1.3rem;
+    margin-top: 2rem;
+  }
+}
+
+
+// ------------------------------------------------------------
+// Pipeline (full-width) image slide
+// ------------------------------------------------------------
+.pipeline-slide {
+  text-align: center;
+
+  img {
+    height: auto !important;  // override Reveal r-stretch inline height:0
+    max-height: 520px;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+    display: block;
+    border: 1px solid $hairline;
+    background: $soft-bg;
+    padding: 0.4rem;
+  }
+
+  .caption {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: $crimson;
+    font-size: 1rem;
+    margin-top: 1rem;
+    opacity: 0.9;
+  }
+}
+
+
+// ------------------------------------------------------------
+// Disable all fragment reveal animations — show content immediately
+// ------------------------------------------------------------
+.reveal .slides section .fragment {
+  opacity: 1 !important;
+  visibility: inherit !important;
+  transform: none !important;
+}
+.reveal .slides section .fragment.visible {
+  opacity: 1 !important;
+}
+
+
+// ------------------------------------------------------------
+// Images, code, links — white-bg friendly defaults
+// ------------------------------------------------------------
+.reveal section img {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.reveal pre,
+.reveal code {
+  background: $soft-bg;
+  color: $ink;
+  border: 1px solid $hairline;
+}
+
+.reveal a {
+  color: $crimson;
+  text-decoration: none;
+  border-bottom: 1px dotted $hairline;
+}
+.reveal a:hover {
+  border-bottom-color: $crimson;
+}
