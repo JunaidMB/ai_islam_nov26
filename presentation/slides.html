@@ -156,13 +156,11 @@
 </ol>
 </section>
 <section class="slide level2">
-<h2>The Framing Question</h2>
-<p>When a language model <em>knows</em> something or <em>behaves</em> a certain way —</p>
-<p><strong>where did that come from?</strong></p>
-<p>And the companion question for this talk:</p>
-<blockquote>
-<p>At which stage of the pipeline can a domain expert in Islamic scholarship <strong>actually intervene</strong>?</p>
-</blockquote>
+<h2>The Motivating Questions</h2>
+<ol type="1">
+<li class="fragment">When a language model <em>knows</em> something or <em>behaves</em> a certain way, <strong>where did that come from?</strong></li>
+<li class="fragment">At which stage of the pipeline can a domain expert in Islamic scholarship <strong>actually intervene</strong>?</li>
+</ol>
 </section>
 <section class="slide level2 pipeline-slide">
 <h2>The Unifying Pipeline</h2>
@@ -188,8 +186,9 @@
 <section class="slide level2 injection-callout">
 <h2></h2>
 <blockquote>
-<p><strong>What gets injected at pretraining:</strong> language itself — grammar, vocabulary, broad world knowledge, the statistical shape of human writing. The model is a text-predictor, not yet an assistant.</p>
+<p><strong>What gets injected at pretraining?</strong> Key structure of Language itself including grammar, vocabulary and broad world knowledge, the statistical shape of human writing.</p>
 </blockquote>
+<p>The model is a text-predictor, not yet an assistant!</p>
 </section>
 <section class="slide level2 equation-slide">
 <h2>Pretraining — Mechanics</h2>
@@ -197,6 +196,9 @@
 <p><span class="math display">\[\mathcal{L}_{CE} = \frac{1}{T} \sum_{t=1}^{T} \log\ p_{\theta}(x_t \mid x_{&lt;t})\]</span></p>
 <p><em>Cross-entropy</em> (over the vocabulary) and <em>Teacher forcing</em> is compute loss at every token position in parallel.</p>
 <p>A modern model like GLM 4.5, pretrains on datasets upwards of <strong>30 trillion tokens</strong> in size.</p>
+</section>
+<section class="slide level2">
+<h2>Pretraining — Curriculum</h2>
 <p><strong>Length curriculum</strong> — ~80% of the budget at short context (4k tokens); window scaled to 32k+ only at the end, with RoPE adjustments</p>
 <p><strong>Data mixture curriculum</strong> — broad multilingual web text first; shift toward code, logic, STEM once the foundation is secure</p>
 <p><strong>Qwen 3</strong> — a three-stage recipe:</p>
@@ -209,8 +211,8 @@
 <section class="slide level2 islamic-callout">
 <h2>Pretraining</h2>
 <ul>
-<li><p><strong>Open, cleanly-licensed corpora</strong> of the six hadith collections, major tafāsīr, usul al-fiqh, madhab literature — properly tokenised and deduplicated</p></li>
-<li><p><strong>High-quality classical Arabic</strong> that preserves iʿrāb, sarf, balāgha — the morphological richness most modern Arabic corpora flatten. For Arabic LLMs.</p></li>
+<li><p><strong>Open, cleanly-licensed corpora</strong> of the six hadith collections, major tafāsīr, usul al-fiqh, madhab literature, all properly tokenised and deduplicated.</p></li>
+<li><p><strong>High-quality classical Arabic</strong> that preserves the morphological richness most modern Arabic corpora flatten. For Arabic LLMs.</p></li>
 </ul>
 </section></section>
 <section>
@@ -222,10 +224,11 @@
 </section>
 <section class="slide level2">
 <h2>Why Midtraining Exists</h2>
-<p>Pretraining ends broadly literate but domain-shallow. Post-training is expensive and works best on a strong base. <strong>Midtraining is the bridge.</strong></p>
+<p>Pretraining ends broadly literate but domain-shallow.</p>
+<p>Midtraining aims at injecting knowledge on tasks that are more aligned with your use case. Relies on higher-quality data, still doing next-token prediction.</p>
 <ol type="1">
 <li><p><strong>Capability injection through data density.</strong> We feed curated, high-density data on specific domains like code and structured reasoning. Based on what we want the model to be strong at we weight toward target capabilities.</p></li>
-<li><p><strong>Context-length extension.</strong> Pretraining is done for short (~4) and stable context lengths. Midtraining accustoms the model to longer context as part of a staged cirriculum 4k → 32k → 128k → 1M tokens. The technique used is called <strong>YaRN</strong> (Yet another RoPE extensioN).</p></li>
+<li><p><strong>Context-length extension.</strong> Pretraining is done for short (~4k) and stable context lengths. Midtraining accustoms the model to longer context as part of a staged cirriculum 4k → 32k → 128k → 1M tokens. The technique used is called <strong>YaRN</strong> (Yet another RoPE extensioN).</p></li>
 <li><p><strong>The handoff to post-training.</strong> Raises the model capability ceiling so SFT and RL have something strong to shape. Ultimately Midtraining was an empirically justified stage.</p></li>
 </ol>
 <p><em>Same loss as pretraining — different data policy and schedule.</em></p>
@@ -235,7 +238,7 @@
 <p>Here we can experiment with different data representations:</p>
 <ul>
 <li><strong>Reasoning corpora in Islamic form</strong> — worked usul al-fiqh deductions (question → evidence → scholarly disagreement → resolution).</li>
-<li><strong>Long-context classical texts</strong> — <em>al-Mughnī</em>, <em>al-Majmūʿ</em> — exactly the long, coherent, dense writing the long-context curriculum needs.</li>
+<li><strong>Long-context classical texts</strong> - long, coherent, dense writing the long-context curriculum needs.</li>
 </ul>
 </section></section>
 <section>
@@ -274,44 +277,35 @@
 <h2>Group Relative Advantages - The Engine</h2>
 <p>An example of Process Reward Models (PRM). Where we score every reasoning step, not just the final answer. The idea is to look at model outputs, give rewards for when it demonstrates good behaviour and penalise it when it shows bad behaviour.</p>
 <p>We use a method called Group Relative Policy Optimisation (GRPO).</p>
-<p>Sample a group of <span class="math inline">\(G\)</span> completions per prompt. Normalise rewards <strong>within the group</strong>:</p>
-<p><span class="math display">\[\hat{A}_i = \frac{r_i - \mu_r}{\sigma_r + \epsilon}\]</span></p>
+<p>Sample a group of <span class="math inline">\(G\)</span> completions per prompt. Normalise Rewards <strong>within the group</strong> to compute Advantage values which are used to influence model post training.</p>
 <ul>
 <li>Better than the group average → positive advantage</li>
 <li>Worse than average → negative advantage</li>
 </ul>
 </section>
-<section class="slide level2 equation-slide emphasise">
-<h2>GRPO — The Objective</h2>
-<p><span class="math display">\[\begin{aligned}
-\mathcal{L}_{GRPO}(\theta) = \frac{1}{G} \sum_{i=1}^{G} \frac{1}{|o_i|} \sum_{t=1}^{|o_i|} -\Big[ \; &amp; \min\bigl(\rho_t \hat{A}_i,\ \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\hat{A}_i\bigr) \\
-&amp; - \beta\, \mathbb{D}_{KL}(\pi_\theta \| \pi_{\text{ref}}) \Big]
-\end{aligned}\]</span></p>
-<ul>
-<li><span class="math inline">\(\rho_t = \pi_\theta(o_{i,t}) / \pi_{\theta_{\text{old}}}(o_{i,t})\)</span> — per-token importance ratio</li>
-<li><strong>Clip</strong> prevents the update from drifting too far from the sampling policy</li>
-<li><strong>KL</strong> anchors the policy to a frozen reference (the SFT base)</li>
-</ul>
+<section class="slide level2 pipeline-slide">
+<h2>GRPO — In Practice</h2>
 <p><img data-src="docs/images/grpo_models_step.jpeg"></p>
+<div class="caption">
+<p>A single GRPO step — sample a group of completions, score each, normalise within the group, update the policy.</p>
+</div>
 </section>
 <section class="slide level2">
 <h2>RL with Verifiable Rewards (RLVR)</h2>
 <p>When correctness is <strong>mechanically checkable</strong>, a deterministic verifier replaces the learned reward model.</p>
 <ul>
-<li>Maths answers — exact match</li>
-<li>Code — passing unit tests</li>
-<li>Citations — exact match against a source</li>
+<li>Maths answers: exact match</li>
+<li>Code: passing unit tests</li>
+<li>Citations: exact match against a source</li>
 <li>The model generates thousands of candidates; the verifier scores them for free</li>
-<li>No reward hacking, no human bottleneck</li>
 <li><em>The technique behind the recent generation of strong reasoning models</em></li>
 </ul>
-<p><strong>Fails</strong> when correctness is undefined — for open-ended behaviour we fall back to learned reward models or <strong>rubrics</strong>.</p>
+<p><strong>Fails</strong> when correctness is undefined. For open-ended behaviour we fall back to learned reward models or <strong>rubrics</strong>.</p>
 </section>
 <section class="slide level2 islamic-callout">
 <h2>Post-Training</h2>
 <ul>
 <li><strong>Islamic SFT corpora</strong> — scholar-written Q&amp;A across aqeedah, fiqh, sīra, tafsīr; completions that model proper citation, honest disagreement, appropriate refusal</li>
-<li><strong>Islamic RLVR</strong> — a deterministic citation verifier (Quran / canonical hadith / classical editions) is the atomic unit of training reliable scholarly behaviour</li>
 <li><strong>Process rewards for fiqh</strong> — a PRM that scores each step of a legal deduction independently</li>
 <li><strong>Scholar-validated Benchmarks</strong>.</li>
 </ul>
@@ -325,22 +319,15 @@
 </section>
 <section class="slide level2">
 <h2>Constitutional AI (CAI)</h2>
-<p>CAI is a method for training safe AI assistants using a set of written rules, called a constitution. Humans write natural language principles and these are used to guide the output of a fine tuned AI assistant that produces responses that are helpful and harmless.</p>
-<p>There is a two stage training process:</p>
-<ol type="1">
-<li>Supervised Learning:</li>
-</ol>
+<p>Train safe assistants against a <strong>constitution</strong> — a short list of natural-language principles. Two stages:</p>
+<p><strong>1. Supervised Learning (SL-CAI)</strong></p>
 <ol type="i">
-<li>Begin with a helpful model and prompt it with adversarial queries so it generates harmful initial responses</li>
-<li>Prompt the model to critique its <strong>own response</strong> according to a <strong>randomly sampled</strong> principle from the constitution, then <strong>revise</strong> the response to remove the harm</li>
-<li>repeat this critique-revision loop multiple times. Then finetune the original model on the final revised responses. This yields a SL-CAI model.</li>
+<li>Prompt a helpful model with adversarial queries → harmful initial responses</li>
+<li>Model <strong>critiques its own response</strong> against a randomly sampled principle, then <strong>revises</strong></li>
+<li>Repeat the critique–revision loop, then SFT on the final revised responses</li>
 </ol>
-<ol start="2" type="1">
-<li>Reinforcement Learning:</li>
-</ol>
-<ol type="i">
-<li>Pairs of model responses to prompts are evaluated by a feedback model using constitutional principles to generate preference data. The AI generated harmlessness comparisons are used to train a preference model which guides RL finetuning.</li>
-</ol>
+<p><strong>2. Reinforcement Learning (RLAIF)</strong></p>
+<p>A feedback model scores response pairs against the constitution → preference data → preference model → RL finetune.</p>
 </section>
 <section class="slide level2 equation-slide">
 <h2>Persona Vectors</h2>
@@ -352,7 +339,7 @@
 <ul>
 <li><strong>An Islamic constitution</strong> — scholar-authored principles: distinguish ijmāʿ from mukhtalaf fīhi; attribute rulings to specific scholars and madhāhib; respect the dignity of the Ṣaḥāba and scholars; acknowledge the limits of one’s knowledge</li>
 <li><strong>Islamic rubrics</strong> — per-prompt criteria for citation, non-fabrication of hadith, scholarly attribution</li>
-<li><strong>Persona vectors for Islamic traits</strong> — can <code>tawāduʿ</code>, <code>taqwā</code>, <code>waraʿ</code> be isolated as linear directions? An empirical, tractable research question</li>
+<li><strong>Persona vectors for Islamic traits</strong> — An interesting direction for research</li>
 </ul>
 </section></section>
 <section>
@@ -398,7 +385,7 @@ Agents
 <li>ReAct, planning, reflection, multi-agent</li>
 <li>Errors can compound</li>
 <li>Context drift, cost, tool reliability</li>
-<li><strong>RULER</strong> — trajectory-level scoring → GRPO</li>
+<li><strong>Challenge</strong>: How to evaluate trajectories of reasoning</li>
 </ul>
 </div>
 </div>
@@ -408,7 +395,7 @@ Agents
 <ul>
 <li><strong>Curated RAG corpora</strong> — Quran with canonical translations and tafāsīr; the six canonical hadith collections with grading; fiqh works tagged by madhab; rijāl literature. Structure-aware chunking.</li>
 <li><strong>Domain-specialised embeddings</strong> for classical Arabic — contrastive pairs from scholar-validated semantic equivalences</li>
-<li><strong>Verified reference tools for agents</strong> — hadith lookup returning full chain + grading, Quran lookup indexed by sūra/āya/qirāʾāt, tafsir browser, rijāl lookup</li>
+<li><strong>Verified reference tools for agents</strong> — hadith lookup returning full chain + grading, Quran lookup indexed by sūra/āya/qirāʾāt, tafsir browser etc.</li>
 <li><strong>Multi-agent fiqh workflows</strong> — researcher · madhab-specialist · critic · synthesiser. Mirrors a classical fiqh council.</li>
 <li><strong>Hard authorisation guardrails</strong> — no binding-fatwa output. Guardrails in tool allowlists, not just prompts.</li>
 </ul>
@@ -472,10 +459,10 @@ Agents
 </section>
 <section class="slide level2">
 <h2>How to Get Involved</h2>
-<p><strong>Scholars &amp; students</strong> — write the constitution, author preference pairs and rubrics, curate reference corpora. <em>No code required.</em></p>
-<p><strong>Developers (laptop-scale)</strong> — build Islamic RAG over verified corpora; fine-tune open-weights bases on scholar-reviewed Q&amp;A; train and release a classical-Arabic embedder; implement a hadith/Quran citation verifier.</p>
-<p><strong>Labs</strong> — build relevant <strong>Benchmarks</strong>; release Islamic reward models; replicate persona-vector extraction for Islamic traits.</p>
-<p><strong>Everyone</strong> — release openly, document rigorously, build scholar–engineer teams.</p>
+<p>Release openly (Github projects, Blog Posts, Share datasets on HF etc), document rigorously, <strong>build scholar–engineer</strong> teams. Embrace the techniques from the open source software community.</p>
+<p><br></p>
+<p><strong>Islamic Scholars &amp; Students</strong> — write the constitution, author preference pairs and rubrics, curate reference corpora. <em>No code required.</em></p>
+<p><strong>Engineers</strong> — build Islamic RAG over verified corpora; fine-tune open-weights bases on scholar-reviewed Q&amp;A; train and release a classical-Arabic embedder; implement a hadith/Quran citation verifier. Build relevant <strong>Benchmarks</strong>; release Islamic reward models; replicate persona-vector extraction for Islamic traits.</p>
 </section>
 <section class="slide level2 closing">
 <h2></h2>
